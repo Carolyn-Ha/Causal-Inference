@@ -16,7 +16,22 @@ The main analyses are:
 
 All included analysis scripts use **base R**; the plotting scripts also use base R graphics (and the `grid` package bundled with R). No external R packages are required by these scripts.
 
-**Required input (included in the submission):** `during_time_weekly_holdout_main.RData`, the original study's saved regression output. **Load this file into R before running `02_extract_covariance.R`**. It must create the object `main_reg`, which contains the treatment-effect coefficients and cluster-robust covariance matrix (`main_reg$clustervcv`). The extraction script will stop if `main_reg` has not been loaded. This analysis starts from the authors' fitted regression output rather than re-estimating their regression from individual participant records.
+**Required external input (not included in this GitHub repository):** `during_time_weekly_holdout_main.RData`, the original study's saved regression output. This file is larger than GitHub's 100 MB per-file limit and must be downloaded separately. It must create the R object `main_reg`, which contains the regression coefficients and cluster-robust covariance matrix (`main_reg$clustervcv`). This analysis begins with the authors' fitted regression results; it does not re-estimate the regression from individual participant records.
+
+### Downloading the original regression data
+
+1. Visit the authors' public Open Science Framework (OSF) repository: **https://osf.io/9av87/**. This is the data/code availability link cited by Milkman et al. (2021).
+2. Browse the repository's files and find **`during_time_weekly_holdout_main.RData`** (look in the study's analysis or replication materials, including any subfolders). Download this file. The precise file-level download URL has not been verified here, so use the repository's file browser rather than assuming a direct link.
+3. Place the downloaded `.RData` file in the **same folder as these R scripts** (`Project 3/Extension 3/` in this repository's layout). It remains on your local computer and is **not** committed to GitHub.
+4. In R, set that folder as your working directory, load the file, and check its contents:
+
+```r
+setwd("/path/to/Causal-Inference/Project 3/Extension 3")
+load("during_time_weekly_holdout_main.RData")
+stopifnot(exists("main_reg"), !is.null(main_reg$clustervcv))
+```
+
+If the OSF repository's file organization or filename has changed, locate the equivalent saved *during-intervention regression output* and confirm that loading it provides `main_reg` and `main_reg$clustervcv`. Contact the study authors or repository maintainers if the required saved regression object is no longer available. A participant-level dataset by itself is **not** a drop-in replacement for this file.
 
 The extraction script produces:
 
@@ -24,11 +39,11 @@ The extraction script produces:
 - `milkman_beta_covariance.rds`: named vector of 53 estimates and their 53 × 53 covariance matrix; the primary input to later scripts.
 - `milkman_treatment_covariance_53x53.csv`: a readable copy of the covariance matrix.
 
-No generated CSV, RDS, PNG, or checkpoint outputs are included with the submission. **Run the scripts to create these files**. Run all scripts from the **same working directory** (the directory containing the submitted scripts); each script reads and writes files by relative filename. Do not change the working directory between scripts.
+Neither the original large `.RData` input nor any generated CSV, RDS, PNG, or checkpoint outputs are included in this GitHub submission. **Run the scripts to create these files**. Run all scripts from the **same working directory** (the directory containing the submitted scripts); each script reads and writes files by relative filename. Do not change the working directory between scripts.
 
 ## Required execution order (no generated outputs supplied)
 
-**Prerequisite (before step 1):** Place `during_time_weekly_holdout_main.RData` in the submission directory and run `load("during_time_weekly_holdout_main.RData")`. Confirm that the object `main_reg` exists. The scripts below must then be run in order because later scripts read files written by earlier ones.
+**Prerequisite (before step 1):** Download `during_time_weekly_holdout_main.RData` from the original study materials as described above, save it locally beside the scripts, and run `load("during_time_weekly_holdout_main.RData")`. Confirm that the object `main_reg` exists. The scripts below must then be run in order because later scripts read files written by earlier ones.
 
 | Order | Script | Main purpose |
 |---|---|---|
@@ -52,10 +67,11 @@ Follow the table from top to bottom to generate every required intermediate outp
 Open R in the submission directory and run the scripts in the order above. For example:
 
 ```r
-# Set this to the folder containing the submitted scripts and input data.
-setwd("/path/to/Milkman_Extension_Submission")
+# Set this to your local clone folder containing the R scripts.
+setwd("/path/to/Causal-Inference/Project 3/Extension 3")
 
-# Load the original regression output INCLUDED in this submission.
+# First download this original regression output from https://osf.io/9av87/
+# and place it in the folder above. The data file is NOT in GitHub.
 load("during_time_weekly_holdout_main.RData")
 stopifnot(exists("main_reg"))
 
@@ -73,7 +89,7 @@ source("21_real_data_diagnostics.r")
 # source("22_presentation_figures.r")  # Optional
 ```
 
-Replace only the example working-directory path with the path on your machine. The `.RData` filename above is the expected name of the supplied input file; if the included file has a different filename, change the `load()` argument accordingly. Scripts 19 and 20 perform many MCMC fits and can be computationally intensive. Both implement per-study checkpointing to allow compatible runs to resume. They save configuration/checkpoint files and diagnostic outputs in addition to their summary tables.
+Replace the example working-directory path with the path on your machine. The `.RData` filename is the expected name of the **separately downloaded** input file; if it has a different filename, change the `load()` argument accordingly, and confirm that the required `main_reg` object exists. Scripts 19 and 20 perform many MCMC fits and can be computationally intensive. Both implement per-study checkpointing to allow compatible runs to resume. They save configuration/checkpoint files and diagnostic outputs in addition to their summary tables.
 
 ## Key generated results
 
@@ -91,7 +107,7 @@ Replace only the example working-directory path with the path on your machine. T
 | Pairwise/posterior decisions | `step11_real_data_pairwise_top5.csv`; `step11_real_data_posterior_decisions.csv` |
 | Presentation figures (optional) | `presentation_figures/` |
 
-The intervention-level CSV from script 19 is an **input dependency** of script 20; leave its generation enabled (`write_intervention_csv <- TRUE`). The scripts generally save CSV, RDS, and PNG files in the working directory. These results are **not distributed with the submitted code**. They are created by running the preceding scripts in order; leave all generated files in the working directory until the workflow finishes.
+The intervention-level CSV from script 19 is an **input dependency** of script 20; leave its generation enabled (`write_intervention_csv <- TRUE`). The scripts generally save CSV, RDS, and PNG files in the working directory. These results are **not distributed with the submitted code**, and the original `.RData` input must be downloaded separately as described above. They are created by running the preceding scripts in order; leave all generated files in the working directory until the workflow finishes.
 
 ## Reproducibility notes
 
